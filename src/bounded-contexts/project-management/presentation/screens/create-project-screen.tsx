@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   FileText,
   LoaderCircle,
   UploadCloud,
@@ -33,23 +32,6 @@ const viewLabels: Record<string, string> = {
   schedule: "Cuadro / detalle",
   other: "Referencia",
 };
-const purposes = [
-  {
-    id: "visualization",
-    label: "Explorar en 3D",
-    detail: "Entender espacios y preparar una presentación.",
-  },
-  {
-    id: "coordination",
-    label: "Revisar el proyecto",
-    detail: "Comparar planos, niveles y disciplinas.",
-  },
-  {
-    id: "bim-preparation",
-    label: "Preparar información BIM",
-    detail: "Organizar elementos y datos para una entrega.",
-  },
-] as const;
 const initialForm: CreateProjectInput = {
   name: "",
   location: "",
@@ -59,7 +41,6 @@ const initialForm: CreateProjectInput = {
   structureType: "Por definir",
   soilType: "Por definir",
   coverImage: "",
-  intent: "visualization",
 };
 function readSource(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -77,12 +58,16 @@ export function CreateProjectScreen() {
   const [files, setFiles] = useState<IntakeFile[]>([]);
   const [principalCad, setPrincipalCad] = useState("");
   const [uploadedKeys, setUploadedKeys] = useState<string[]>([]);
+  const [uploadedDocuments, setUploadedDocuments] = useState<Record<string, string>>({});
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   const [workspaceReady, setWorkspaceReady] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
+  const missingName = !createdProjectId && !form.name.trim();
+  const nameError = nameTouched && missingName;
   const update = (field: keyof CreateProjectInput, value: string) =>
     setForm((p) => ({ ...p, [field]: value }));
   const selectFiles = (selected: FileList | File[]) => {
@@ -143,8 +128,9 @@ export function CreateProjectScreen() {
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    if (!form.name.trim()) {
-      setError("Escribe un nombre para el proyecto.");
+    if (missingName) {
+      setNameTouched(true);
+      document.getElementById("project-intake-name")?.focus();
       return;
     }
     setBusy(true);
@@ -189,6 +175,7 @@ export function CreateProjectScreen() {
       }
       setWorkspaceReady(true);
       const uploaded = new Set(uploadedKeys);
+      const documentIds = { ...uploadedDocuments };
       for (const item of files) {
         const { file } = item,
           key = fileKey(file);
@@ -208,7 +195,7 @@ export function CreateProjectScreen() {
             stageCadBlueprint(base, cad, 2.8),
           );
         } else {
-          await documents.create(project.id, {
+          const document = await documents.create(project.id, {
             title: file.name,
             discipline: item.discipline,
             version: 1,
@@ -219,15 +206,19 @@ export function CreateProjectScreen() {
             notes: `Vista: ${viewLabels[item.view] ?? item.view}. Fuente del proyecto; pendiente de revisión.`,
             previous_version_id: "",
           });
+          documentIds[key] = document.id;
+          setUploadedDocuments({ ...documentIds });
         }
         uploaded.add(key);
         setUploadedKeys([...uploaded]);
       }
-      router.push(
-        files.length
-          ? `/projects/${project.id}/editor?mode=edit${files.some((f) => isCad(f.file)) ? "&panel=levels" : "&import=1"}`
-          : `/projects/${project.id}`,
-      );
+      const selected = files.find((item) => !isCad(item.file) && item.view === "plan")
+        ?? files.find((item) => !isCad(item.file));
+      const documentId = selected && documentIds[fileKey(selected.file)];
+      const projectPath = `/projects/${project.id}`;
+      if (principal) router.push(`${projectPath}/editor?mode=edit&panel=levels`);
+      else if (documentId) router.push(`${projectPath}/editor?mode=edit&import=1&document=${encodeURIComponent(documentId)}`);
+      else router.push(projectPath);
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -248,26 +239,13 @@ export function CreateProjectScreen() {
       </Link>
       <header className="pm-page-heading">
         <div>
-          <p className="pm-eyebrow">NUEVO PROYECTO</p>
-          <h1>Del plano al espacio</h1>
+          <h1>Nuevo proyecto</h1>
           <p>
-            Crea el proyecto y organiza sus documentos. Revisarás las medidas y
-            los niveles al importar cada plano.
+            Ponle un nombre a tu proyecto. Si ya tienes un plano, adjúntalo para abrirlo en el editor.
           </p>
         </div>
       </header>
-      <div className="intake-journey" aria-label="Proceso del proyecto">
-        <span className="is-current">
-          <b>1</b>Proyecto y documentos
-        </span>
-        <span>
-          <b>2</b>Escala y plantas
-        </span>
-        <span>
-          <b>3</b>Revisión 2D y 3D
-        </span>
-      </div>
-      <form onSubmit={create}>
+      <form onSubmit={create} noValidate>
         {error && (
           <p className="pm-alert pm-danger" role="alert">
             {error}
@@ -276,55 +254,35 @@ export function CreateProjectScreen() {
           </p>
         )}
         <fieldset disabled={busy} className="pm-create-layout">
-          <section className="pm-card pm-create-card intake-project-card">
+          <section className="intake-project-card">
             <h2>Tu proyecto</h2>
-            <p className="pm-footnote">
-              Solo necesitas un nombre para comenzar.
-            </p>
             <div className="pm-form-grid">
-              <Field label="Nombre del proyecto *">
+              <Field label="Nombre del proyecto · obligatorio">
                 <input
+                  id="project-intake-name"
                   autoComplete="off"
                   required
+                  aria-invalid={nameError || undefined}
+                  aria-describedby={nameError ? "project-intake-name-error" : undefined}
+                  onBlur={() => setNameTouched(true)}
                   maxLength={200}
                   disabled={!!createdProjectId}
                   value={form.name}
                   placeholder="Ej. Edificio Las Acacias"
                   onChange={(e) => update("name", e.target.value)}
                 />
+                {nameError && <small id="project-intake-name-error" className="intake-field-error">Escribe el nombre del proyecto.</small>}
               </Field>
               <Field label="Ubicación · opcional">
                 <input
                   maxLength={200}
                   disabled={!!createdProjectId}
                   value={form.location}
-                  placeholder="Ciudad, país"
+                  placeholder="Ej. Miraflores, Lima"
                   onChange={(e) => update("location", e.target.value)}
                 />
               </Field>
             </div>
-            <fieldset className="intake-purpose" disabled={!!createdProjectId}>
-              <legend>¿Para qué usarás el proyecto?</legend>
-              {purposes.map((p) => (
-                <label
-                  className={form.intent === p.id ? "is-selected" : ""}
-                  key={p.id}
-                >
-                  <input
-                    type="radio"
-                    name="intent"
-                    value={p.id}
-                    checked={form.intent === p.id}
-                    onChange={() => update("intent", p.id)}
-                  />
-                  <span>
-                    <strong>{p.label}</strong>
-                    <small>{p.detail}</small>
-                  </span>
-                  {form.intent === p.id && <Check size={16} />}
-                </label>
-              ))}
-            </fieldset>
             <details className="pm-intake-advanced">
               <summary>Personalizar la portada</summary>
               <ProjectCoverField
@@ -333,22 +291,14 @@ export function CreateProjectScreen() {
                 onChange={(v) => update("coverImage", v)}
               />
             </details>
-            <div className="intake-context-note">
-              <strong>Las medidas se definen en el plano</strong>
-              <p>
-                Podrás confirmar unidades, cotas, alturas y sótanos por planta.
-                Si tienes cortes, elevaciones o cuadros de puertas y ventanas,
-                agrégalos como referencia.
-              </p>
-            </div>
           </section>
           <section className="pm-card pm-create-card intake-documents-card">
             <div className="pm-row">
-              <h2>Documentos del proyecto</h2>
+              <h2>Planos del proyecto</h2>
               <span className="intake-optional">Opcional</span>
             </div>
             <p className="pm-footnote">
-              Comienza con un plano o crea el espacio para cargarlo después.
+              Adjunta una planta vista desde arriba. Puedes agregar cortes y fachadas como referencia.
             </p>
             <div
               className={
@@ -364,7 +314,7 @@ export function CreateProjectScreen() {
             >
               <UploadCloud size={30} />
               <strong>Arrastra tus planos aquí</strong>
-              <small>DWG / DXF · PDF · PNG / JPG / WebP</small>
+              <small>DWG o DXF hasta 32 MB · PDF o imagen (PNG, JPG, WebP) hasta 3 MB</small>
               <label className="pm-button">
                 <input
                   type="file"
@@ -417,8 +367,8 @@ export function CreateProjectScreen() {
                         <small>
                           {(item.file.size / 1024 / 1024).toFixed(1)} MB ·{" "}
                           {isCad(item.file)
-                            ? "CAD · principal o referencia externa"
-                            : "Documento de referencia"}
+                            ? "CAD"
+                            : viewLabels[item.view]}
                         </small>
                       </span>
                       <button
@@ -510,15 +460,17 @@ export function CreateProjectScreen() {
               {busy
                 ? "Preparando proyecto…"
                 : files.length
-                  ? "Crear y revisar planos"
+                  ? "Crear proyecto y abrir editor"
                   : "Crear proyecto"}
             </button>
             <p className="intake-submit-note" role="status" aria-live="polite">
               {busy
                 ? status
-                : files.length
-                  ? "Siguiente: confirmar escala, plantas y elementos en el editor."
-                  : "Podrás agregar documentos desde tu espacio de trabajo."}
+                : missingName
+                  ? "Falta el nombre del proyecto."
+                  : files.length
+                    ? "En el editor podrás abrir el plano y definir su escala."
+                    : "Puedes añadir planos después."}
             </p>
           </section>
         </fieldset>

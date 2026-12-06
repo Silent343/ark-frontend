@@ -193,18 +193,9 @@
     },
     "preferences": {
       "language": "Español (Latinoamérica)",
-      "unitSystem": "Metric",
-      "timezone": "(UTC-05:00) Bogotá, Lima, Quito",
       "darkMode": false,
       "compactDensity": true,
-      "emailNotifications": true,
-      "simulationAlerts": true,
-      "sharedProjectUpdates": false,
-      "renderQuality": "Alta (recomendada para GPU)",
-      "seismicStandard": "NTE E.030 (Perú)",
-      "simulationAutosave": true,
-      "cloudStorageUsedGb": 2.4,
-      "cloudStorageLimitGb": 10
+      "renderQuality": "Alta (recomendada para GPU)"
     },
     "support": {
       "categories": [

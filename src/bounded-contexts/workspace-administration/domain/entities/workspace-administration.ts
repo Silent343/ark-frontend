@@ -23,23 +23,12 @@ export interface WorkspaceProfile {
   recentActivity: RecentActivity[];
 }
 
-export type UnitSystem = "Metric" | "Imperial";
-
 /** Personal workspace settings persisted locally until a backend is connected. */
 export interface WorkspacePreferences {
   language: string;
-  unitSystem: UnitSystem;
-  timezone: string;
   darkMode: boolean;
   compactDensity: boolean;
-  emailNotifications: boolean;
-  simulationAlerts: boolean;
-  sharedProjectUpdates: boolean;
   renderQuality: string;
-  seismicStandard: string;
-  simulationAutosave: boolean;
-  cloudStorageUsedGb: number;
-  cloudStorageLimitGb: number;
 }
 
 export interface SupportCategory {

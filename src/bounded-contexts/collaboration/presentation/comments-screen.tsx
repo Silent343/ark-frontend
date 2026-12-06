@@ -69,6 +69,7 @@ export function CommentsScreen() {
                     {new Intl.DateTimeFormat(locale, {
                       dateStyle: "medium",
                       timeStyle: "short",
+                      timeZone: "America/Lima",
                     }).format(new Date(comment.created_at))}
                   </small>
                 </span>

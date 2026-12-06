@@ -1429,6 +1429,7 @@ function ProjectEditor({ projectId }: { projectId: string }) {
           blueprint={blueprint}
           initialLevelId={levelId}
           initialSheetId={activeSheetId || undefined}
+          initialDocumentId={searchParams.get("document") ?? undefined}
           documents={managementData?.documents ?? []}
           onClose={() => setImportOpen(false)}
           onSave={async (next) => {

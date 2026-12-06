@@ -13,7 +13,6 @@ export function applyWorkspacePreferences(preferences: WorkspacePreferences) {
   root.dataset.locale = root.lang.startsWith("en") ? "en" : root.lang.startsWith("pt") ? "pt" : "es";
   root.dataset.theme = preferences.darkMode ? "dark" : "light";
   root.dataset.density = preferences.compactDensity ? "compact" : "comfortable";
-  root.dataset.units = preferences.unitSystem.toLowerCase();
   root.dataset.renderQuality = preferences.renderQuality.startsWith("Alta") ? "high" : preferences.renderQuality.startsWith("Baja") ? "low" : "balanced";
   window.dispatchEvent(new CustomEvent("ark:preferences-changed", { detail: preferences }));
 }

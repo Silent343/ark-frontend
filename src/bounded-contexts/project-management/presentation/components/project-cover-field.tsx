@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { useI18n } from "@/shared/i18n/presentation/i18n-provider";
 
@@ -60,10 +61,7 @@ export function ProjectCoverField({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt={t("pm.coverPreviewAlt")} />
           ) : (
-            <span>
-              <ImagePlus size={24} />
-              {t("pm.defaultCover")}
-            </span>
+            <Image src="/ark-project-cover.png" alt={t("pm.defaultCover")} width={362} height={150} unoptimized />
           )}
         </div>
         <div className="pm-cover-actions">

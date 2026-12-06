@@ -55,6 +55,7 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
   const activeProjectId = useActiveProject(pathname);
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const initials = (user.name || "").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
     <div data-app-shell className="min-h-screen bg-[#f4f4ef] lg:pl-[272px]">
@@ -124,6 +125,7 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
                 <Link
                   key={item.label}
                   href={href}
+                  aria-current={active ? "page" : undefined}
                   className={`group flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] transition ${active ? "bg-white/[.09] text-white" : "text-white/55 hover:bg-white/[.05] hover:text-white"}`}
                 >
                   <Icon
@@ -144,12 +146,14 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
           </p>
           <Link
             href="/support"
+            aria-current={pathname === "/support" ? "page" : undefined}
             className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] transition ${pathname === "/support" ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}
           >
             <HelpCircle size={17} /> {t("nav.help", "Centro de ayuda")}
           </Link>
           <Link
             href="/preferences"
+            aria-current={pathname === "/preferences" ? "page" : undefined}
             className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] transition ${pathname === "/preferences" ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}
           >
             <Settings size={17} /> {t("nav.preferences", "Preferencias")}
@@ -166,13 +170,10 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
                 className={`flex items-center gap-3 rounded-xl px-1 py-2 transition hover:bg-white/[.05] ${pathname === "/profile" ? "bg-white/[.07]" : ""}`}
               >
                 <div className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#f3c4a8] to-[#8ea9a1] text-xs font-bold text-[#111815]">
-                  GR
+                  {initials}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold">{user.name}</p>
-                  <p className="mt-0.5 truncate text-[10px] text-white/40">
-                    {t("nav.architectureWorkspace", "Espacio de arquitectura")}
-                  </p>
                 </div>
                 <ChevronDown size={14} className="text-white/35" />
               </Link>
@@ -280,6 +281,7 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
                   <Link
                     key={item.label}
                     href={href}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-white/10 text-white" : "text-white/55"}`}
                   >
@@ -294,6 +296,7 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
               <div className="my-4 border-t border-white/10" />
               <Link
                 href="/support"
+                aria-current={pathname === "/support" ? "page" : undefined}
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/55"
               >
@@ -301,6 +304,7 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
               </Link>
               <Link
                 href="/preferences"
+                aria-current={pathname === "/preferences" ? "page" : undefined}
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/55"
               >

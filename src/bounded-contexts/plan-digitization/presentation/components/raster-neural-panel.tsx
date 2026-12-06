@@ -126,26 +126,10 @@ export function RasterNeuralPanel({
         <ScanLine size={20} />
         <div>
           <h3>Reconocer elementos con IA</h3>
-          <p>Primero detecta. Después indica una medida para preparar el 3D.</p>
+          <p>Ark busca muros, aberturas, ambientes y objetos para que los revises.</p>
         </div>
       </div>
       <div className="raster-neural-actions">
-        <label>
-          Modelo disponible
-          <select
-            value={chosenModelId}
-            disabled={busy || disabled}
-            onChange={(e) => setModelId(e.target.value)}
-          >
-            {!chosenModelId && <option value="">No hay modelos instalados</option>}
-            {models.map((m) => (
-              <option key={m.id} value={m.id} disabled={!m.available}>
-                {m.label}
-                {!m.available ? " · no instalado" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
         <button
           type="button"
           className="pm-button pm-primary"
@@ -168,19 +152,40 @@ export function RasterNeuralPanel({
           </button>
         )}
       </div>
-      <p className="raster-neural-note">
-        Pesos experimentales locales. Las categorías que no conoce el modelo
-        todavía necesitan entrenamiento propio.
-      </p>
-      {models.find(m=>m.id===chosenModelId)?.candidate&&<p role="status">{chosenModelId==='ark-architecture-pilot-v2'?'Candidato de suelos: ajuste de espacios conservando el detector de aberturas del piloto.':'Piloto de aberturas: ajuste de puertas y ventanas conservando la segmentación base de espacios.'} Máscaras provisionales; no sustituye automáticamente al modelo anterior ni constituye una validación arquitectónica.</p>}
-      {proposal?.model.training&&<p>Arquitectura entrenada con {proposal.model.training.images} muestras derivadas · {proposal.model.training.epochs} épocas. Etiquetas provisionales; los recortes de una misma vivienda no son edificios independientes.</p>}
-      {proposal?.model.training?.openingEpochs&&<p>Este ajuste entrena espacios; conserva la rama de aberturas de {proposal.model.training.openingEpochs} épocas anteriores.</p>}
-      <label className="symbol-detector-toggle"><input type="checkbox" checked={includeSymbols} disabled={!symbolsAvailable||busy||disabled} onChange={e=>setIncludeSymbols(e.target.checked)}/> Incluir detector de muebles, vegetación, escaleras y coches · experimental{!symbolsAvailable?' (no instalado)':''}</label>
-      {includeSymbols&&<p>{symbolLabel}. Revisa las propuestas antes de incorporarlas al 3D. Detector experimental, pendiente de evaluación independiente.</p>}
-      {!includeSymbols&&proposal?.symbols&&<p>Al repetir solo arquitectura se conserva el mobiliario revisado de esta misma imagen.</p>}
-      {includeSymbols&&objectModels.length>1&&<label>Detector de objetos<select aria-label="Detector de objetos" value={chosenObjectModelId} disabled={busy||disabled} onChange={e=>setObjectModelId(e.target.value)}>{objectModels.map(m=><option key={m.id} value={m.id}>{m.candidate?'Candidato · coches y mobiliario (en evaluación)':m.label}</option>)}</select></label>}
-      {includeSymbols&&objectModels.find(m=>m.id===chosenObjectModelId)?.candidate&&<p role="status">Candidato experimental seleccionado: incorpora coches, pero presenta regresiones en otros símbolos. Úsalo para comparar y revisa cada propuesta; no es el detector predeterminado.</p>}
-      {candidate&&<details><summary>Entrenamiento · candidato en revisión</summary><p>{candidate.images} muestras derivadas · {candidate.epochs} épocas acumuladas. En dos recortes de otro edificio: {candidate.matched}/{candidate.total} objetos con coincidencia de clase y caja; {candidate.falsePositives} falsos positivos. No sustituye al detector predeterminado: todavía presenta regresiones. Etiquetas provisionales, sin validación arquitectónica independiente.</p></details>}
+      <details className="plan-import-options">
+        <summary>Opciones de detección</summary>
+        <div className="plan-import-options-body">
+          <label>
+            Modelo disponible
+            <select
+              value={chosenModelId}
+              disabled={busy || disabled}
+              onChange={(e) => setModelId(e.target.value)}
+            >
+              {!chosenModelId && <option value="">No hay modelos instalados</option>}
+              {models.map((m) => (
+                <option key={m.id} value={m.id} disabled={!m.available}>
+                  {m.label}
+                  {!m.available ? " · no instalado" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="raster-neural-note">
+            Pesos experimentales locales. Las categorías que no conoce el modelo
+            todavía necesitan entrenamiento propio.
+          </p>
+          {models.find(m=>m.id===chosenModelId)?.candidate&&<p role="status">{chosenModelId==='ark-architecture-pilot-v2'?'Candidato de suelos: ajuste de espacios conservando el detector de aberturas del piloto.':'Piloto de aberturas: ajuste de puertas y ventanas conservando la segmentación base de espacios.'} Máscaras provisionales; no sustituye automáticamente al modelo anterior ni constituye una validación arquitectónica.</p>}
+          {proposal?.model.training&&<p>Arquitectura entrenada con {proposal.model.training.images} muestras derivadas · {proposal.model.training.epochs} épocas. Etiquetas provisionales; los recortes de una misma vivienda no son edificios independientes.</p>}
+          {proposal?.model.training?.openingEpochs&&<p>Este ajuste entrena espacios; conserva la rama de aberturas de {proposal.model.training.openingEpochs} épocas anteriores.</p>}
+          <label className="symbol-detector-toggle"><input type="checkbox" checked={includeSymbols} disabled={!symbolsAvailable||busy||disabled} onChange={e=>setIncludeSymbols(e.target.checked)}/> Incluir detector de muebles, vegetación, escaleras y coches · experimental{!symbolsAvailable?' (no instalado)':''}</label>
+          {includeSymbols&&<p>{symbolLabel}. Revisa las propuestas antes de incorporarlas al 3D. Detector experimental, pendiente de evaluación independiente.</p>}
+          {!includeSymbols&&proposal?.symbols&&<p>Al repetir solo arquitectura se conserva el mobiliario revisado de esta misma imagen.</p>}
+          {includeSymbols&&objectModels.length>1&&<label>Detector de objetos<select aria-label="Detector de objetos" value={chosenObjectModelId} disabled={busy||disabled} onChange={e=>setObjectModelId(e.target.value)}>{objectModels.map(m=><option key={m.id} value={m.id}>{m.candidate?'Candidato · coches y mobiliario (en evaluación)':m.label}</option>)}</select></label>}
+          {includeSymbols&&objectModels.find(m=>m.id===chosenObjectModelId)?.candidate&&<p role="status">Candidato experimental seleccionado: incorpora coches, pero presenta regresiones en otros símbolos. Úsalo para comparar y revisa cada propuesta; no es el detector predeterminado.</p>}
+          {candidate&&<details><summary>Entrenamiento · candidato en revisión</summary><p>{candidate.images} muestras derivadas · {candidate.epochs} épocas acumuladas. En dos recortes de otro edificio: {candidate.matched}/{candidate.total} objetos con coincidencia de clase y caja; {candidate.falsePositives} falsos positivos. No sustituye al detector predeterminado: todavía presenta regresiones. Etiquetas provisionales, sin validación arquitectónica independiente.</p></details>}
+        </div>
+      </details>
       {error && (
         <p className="pm-alert pm-danger" role="alert">
           {error}

@@ -92,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: session.user,
         signOut: async () => {
           await requestJson("/api/v1/sessions", { method: "DELETE" });
+          setMode("login");
           setSession({ user: null });
         },
       }}

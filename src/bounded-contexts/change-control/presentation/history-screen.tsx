@@ -45,6 +45,7 @@ export function HistoryScreen() {
                     {new Intl.DateTimeFormat(locale, {
                       dateStyle: "medium",
                       timeStyle: "short",
+                      timeZone: "America/Lima",
                     }).format(new Date(change.created_at))}
                   </small>
                 </span>

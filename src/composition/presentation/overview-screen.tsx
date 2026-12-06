@@ -85,13 +85,6 @@ export function OverviewScreen() {
     (hasModel
       ? "/model"
       : "/editor?mode=edit" + (hasSource ? "" : "&import=1"));
-  const purpose =
-    previewBlueprint?.intent &&
-    {
-      visualization: "Exploración 3D",
-      coordination: "Revisión y coordinación",
-      "bim-preparation": "Preparación de información BIM",
-    }[previewBlueprint.intent];
   const progress = progressOf(data.tasks);
   const actual = data.budgetItems.reduce(
     (sum, item) => sum + item.actual_cost,
@@ -172,7 +165,6 @@ export function OverviewScreen() {
             {project.location} ·{" "}
             {project.client_name || t("pm.clientNotAssigned")}
           </p>
-          {purpose && <span className="pm-project-purpose">{purpose}</span>}
         </div>
         <div className="pm-actions">
           <button

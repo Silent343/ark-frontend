@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   experimental: { proxyClientMaxBodySize: "32mb" },
   turbopack: {
     root: process.cwd(),

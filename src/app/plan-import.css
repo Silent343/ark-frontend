@@ -272,7 +272,7 @@
 .plan-import-steps li[aria-current="step"] > span {
   background: var(--pm-accent);
   border-color: var(--pm-accent);
-  color: white;
+  color: var(--pm-on-accent);
 }
 .plan-import-steps .is-complete > span {
   color: var(--pm-accent);
@@ -474,10 +474,19 @@
   min-height: 42px;
 }
 .plan-import-preview {
-  background: #e2e8ed;
+  background: var(--pm-subtle);
   border-radius: 10px;
   min-height: 260px;
   overflow: hidden;
+}
+.plan-detection-region {
+  margin-top: 18px;
+}
+.plan-import-dialog [aria-invalid="true"] {
+  border-color: var(--error, #aa353b) !important;
+}
+.raster-neural-panel > details {
+  margin-top: 12px;
 }
 .plan-import-preview svg {
   display: block;
@@ -517,7 +526,7 @@
   justify-items: center;
   min-height: 400px;
   padding: 24px;
-  color: #334155;
+  color: var(--pm-muted);
 }
 .plan-import-help {
   margin: 0 0 12px;
@@ -638,3 +647,5 @@
 .symbol-review-card svg { width: 100%; height: 120px; border-radius: .4rem; background: #f6f7f8; }
 .symbol-review-card label { display: grid; gap: .25rem; margin-top: .5rem; font-size: .8rem; }
 .symbol-review-card select { width: 100%; min-width: 0; padding: .45rem; border: 1px solid #cbd5e1; border-radius: .4rem; background: #fff; color: #152536; }
+html[data-theme="dark"] .symbol-review { border-color: var(--pm-border); }
+html[data-theme="dark"] .symbol-review-card { background: var(--pm-surface); border-color: var(--pm-border); color: var(--pm-text); }

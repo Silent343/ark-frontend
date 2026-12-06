@@ -82,6 +82,7 @@ export function PlanImportDialog({
   onClose,
   referenceOnly = false,
   initialSheetId,
+  initialDocumentId,
 }: {
   blueprint: Blueprint;
   documents: SourceDocument[];
@@ -90,6 +91,7 @@ export function PlanImportDialog({
   onClose: () => void;
   referenceOnly?: boolean;
   initialSheetId?: string;
+  initialDocumentId?: string;
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -97,6 +99,9 @@ export function PlanImportDialog({
     (sheet) => sheet.id === initialSheetId,
   );
   const initialSheetLoaded = useRef(false);
+  const initialDocumentLoaded = useRef(false);
+  const detectionPanel = useRef<HTMLDivElement>(null);
+  const reviewPanel = useRef<HTMLElement>(null);
   const initialNeuralLoaded = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null),
     controller = useRef<AbortController | null>(null);
@@ -158,11 +163,10 @@ export function PlanImportDialog({
     points.length === 2
       ? Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1])
       : 0;
+  const distanceM = Number(distance.trim().replace(",", "."));
+  const distanceValid = /^\d+(?:[.,]\d+)?$/.test(distance.trim()) && distanceM >= 0.01 && distanceM <= 1000;
   const measureReady =
-    referenceLength >= 10 &&
-    Number(distance) > 0 &&
-    Number(distance) <= 1000 &&
-    Number.isFinite(Number(distance));
+    referenceLength >= 10 && distanceValid;
   const analysisReady =
     measureReady &&
     wallHeight >= 1 &&
@@ -180,7 +184,12 @@ export function PlanImportDialog({
           ? "Escribe cuánto mide ese tramo en metros. Por ejemplo: 4,50."
           : !analysisReady
             ? "Revisa la altura y la posición en Ajustes avanzados antes de continuar."
-            : "Medida lista. Ya puedes buscar los elementos del plano.";
+            : "Escala lista. La propuesta se guardará con estas dimensiones.";
+  const reviewing = !!draft;
+
+  useEffect(() => {
+    if (reviewing) reviewPanel.current?.focus();
+  }, [reviewing]);
   const preparation = useMemo(() => {
     if (!source) return { canvas: null, error: "" };
     try {
@@ -208,6 +217,7 @@ export function PlanImportDialog({
   const prepared = preparation.canvas;
   const neuralProposal =
     neuralResult?.canvas === prepared ? neuralResult.proposal : null;
+  const needsDetection = !manual && discipline === "architecture" && !neuralProposal;
   useEffect(()=>{
     if(initialNeuralLoaded.current||!prepared||!initialSheet?.analysisImage||!initialSheet.neural)return;
     initialNeuralLoaded.current=true;
@@ -349,6 +359,18 @@ export function PlanImportDialog({
     }
   }
   useEffect(() => {
+    if (initialSheetId || !initialDocumentId || initialDocumentLoaded.current) return;
+    if (!documents.some((item) => item.id === initialDocumentId && item.file_data)) return;
+    // Schedule the same import used by the picker after the documents arrive.
+    const timer = window.setTimeout(() => {
+      initialDocumentLoaded.current = true;
+      selectDocument(initialDocumentId);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Hydrate the selected document once.
+  }, [documents, initialDocumentId, initialSheetId]);
+
+  useEffect(() => {
     if (!initialSheetId || initialSheetLoaded.current) return;
     const sheet = blueprint.sheets?.find((s) => s.id === initialSheetId);
     if (!sheet?.image) return;
@@ -449,7 +471,7 @@ export function PlanImportDialog({
       next = calibratePlan(
         next,
         points as [PlanPoint, PlanPoint],
-        Number(distance),
+        distanceM,
       );
       if (!manual && discipline === "architecture" && neuralProposal) {
         next = applyRasterNeural(next, neuralProposal, levelId, wallHeight);
@@ -475,7 +497,7 @@ export function PlanImportDialog({
       next = calibratePlan(
         next,
         points as [PlanPoint, PlanPoint],
-        Number(distance),
+        distanceM,
       );
       next.review = {
         sourceName: file.name,
@@ -806,7 +828,7 @@ export function PlanImportDialog({
           </h2>
           <p className="plan-import-intro">
             {viewType === "plan"
-              ? "Carga tu archivo y revisa lo que Ark encuentra. Una medida conocida permite dar tamaño real al modelo."
+              ? "Elige una planta vista desde arriba. Para preparar el 3D necesitarás la longitud real de un tramo."
               : "Añade un corte, una fachada o un cuadro para consultarlo junto a la planta."}
           </p>
         </div>
@@ -824,7 +846,7 @@ export function PlanImportDialog({
           ? ["Elige el CAD", "Revisa el archivo", "Abre el editor"]
           : viewType !== "plan"
             ? ["Elige la lámina", "Comprueba la vista", "Guarda la referencia"]
-            : ["Elige el plano", "Indica una medida", "Revisa y guarda"]
+            : ["Archivo", "Escala y detección", "Revisión y guardado"]
         ).map((label, index) => {
           const active = draft ? 2 : source ? 1 : 0;
           return (
@@ -842,7 +864,7 @@ export function PlanImportDialog({
       <div className="plan-import-layout">
         <aside>
           <fieldset disabled={busy}>
-            <legend>1 · {t("import.source")}</legend>
+            <legend>Archivo y destino</legend>
             <details
               className="plan-import-options plan-file-options"
               open={!source}
@@ -1213,10 +1235,9 @@ export function PlanImportDialog({
               className="plan-measure-section"
               disabled={busy || !!draft}
             >
-              <legend>2 · {t("import.calibrate")}</legend>
+              <legend>Escala del plano</legend>
               <p className="plan-field-explanation">
-                Esta medida convierte el tamaño de la imagen a metros. Se usa
-                para las dimensiones y las áreas del modelo.
+                Elige un tramo con longitud conocida, como la barra de escala o una cota del plano.
               </p>
               {savedScale && (
                 <p className="plan-field-explanation">
@@ -1227,15 +1248,8 @@ export function PlanImportDialog({
               {initialSheetId&&!savedScale&&points.length===0&&(
                 <p className="plan-field-explanation">Este plano no conservaba los puntos de su medida original. Marca una cota o la barra de escala para recuperar dimensiones fiables; no usaremos el ancho de la imagen como referencia.</p>
               )}
-              <ol className="plan-measure-instructions">
-                <li>
-                  En la imagen, pulsa el inicio y el final de un tramo que
-                  conozcas.
-                </li>
-                <li>Escribe abajo cuánto mide en la realidad.</li>
-              </ol>
               <div className="plan-measure-status" role="status">
-                <span>{Math.min(points.length, 2)}/2 puntos marcados</span>
+                <span>{points.length === 2 ? "Tramo marcado" : `Puntos marcados: ${points.length} de 2`}</span>
                 {!!points.length && (
                   <button
                     type="button"
@@ -1251,22 +1265,21 @@ export function PlanImportDialog({
                 )}
               </div>
               <label htmlFor="plan-reference-distance">
-                {t("import.distance")}
+                Longitud real del tramo (m)
                 <input
                   id="plan-reference-distance"
-                  type="number"
-                  min={0.01}
-                  max={1000}
-                  step="any"
+                  type="text"
                   inputMode="decimal"
+                  maxLength={16}
+                  aria-invalid={distance.trim() !== "" && !distanceValid}
                   placeholder="Ej. 4,50"
                   aria-describedby="plan-measure-help"
                   value={distance}
                   onChange={(event) => setDistance(event.target.value)}
                 />
               </label>
-              <p id="plan-measure-help" className="plan-field-explanation">
-                Usa una longitud, no el área del ambiente en m².
+              <p id="plan-measure-help" className="plan-analysis-hint" role="status">
+                {measureHint}
               </p>
               <label className="plan-check">
                 <input
@@ -1377,41 +1390,13 @@ export function PlanImportDialog({
                   </label>
                 </div>
               </details>
-              {!draft && !replaceSheetId && (
-                <p className="plan-field-explanation">
-                  Si no conoces ninguna longitud, elige «Guardar plano sin
-                  medidas». Podrás indicarla después para generar el 3D.
-                </p>
-              )}
             </fieldset>
           )}
         </aside>
         <main>
           {previewOnly&&<p className="pm-alert" role="alert">Esta hoja antigua solo conservó una vista previa reducida. Para detectar muebles pequeños, pulsa «Cambiar» y carga de nuevo la imagen original. Al guardarla se conservará su resolución de análisis.</p>}
-          {prepared &&
-            source &&
-            !source.cad &&
-            viewType === "plan" &&
-            discipline === "architecture" && (
-              <RasterNeuralPanel
-                canvas={prepared}
-                projectId={blueprint.projectId}
-                proposal={neuralProposal}
-                disabled={busy || !!draft}
-                onBusy={(value) => {
-                  setNeuralBusy(value);
-                  setBusy(value);
-                }}
-                onResult={(proposal) => {
-                  setNeuralResult({ canvas: prepared, proposal });
-                  setManual(false);
-                  setShowNeural(true);
-                  setDraft(null);
-                }}
-              />
-            )}
           <div className="plan-preview-heading">
-            <strong>{draft ? "Lo que encontró Ark" : "Tu plano"}</strong>
+            <strong>{draft ? "Vista previa de la propuesta" : "Vista previa del plano"}</strong>
             <span>{source ? selectedLevel?.name : "Vista previa"}</span>
           </div>
           {neuralProposal && (
@@ -1441,13 +1426,17 @@ export function PlanImportDialog({
                 ? "El archivo conserva sus líneas y capas. Abre el CAD para revisar y preparar su modelo."
                 : viewType !== "plan"
                   ? "Vista de referencia · verifica que las cotas y los textos sean legibles."
-                  : t(
-                      draft
-                        ? "import.reviewHint"
-                        : perspective
-                          ? "import.fourPoints"
-                          : "import.twoPoints",
-                    )}
+                  : draft
+                    ? t("import.reviewHint")
+                    : perspective
+                      ? t("import.fourPoints")
+                      : points.length === 0
+                        ? "Pulsa el primer extremo del tramo que vas a medir."
+                        : points.length === 1
+                          ? "Pulsa el otro extremo del mismo tramo."
+                          : measureReady
+                            ? "Escala definida. Puedes volver a marcar el tramo si necesitas corregirlo."
+                            : "Ingresa la longitud real del tramo marcado."}
           </p>
           {source?.cad && (
             <div className="plan-cad-zoom" aria-label={t("import.cadZoom")}>
@@ -1594,26 +1583,30 @@ export function PlanImportDialog({
               </div>
             )}
           </div>
-          <div className="plan-import-destination">
-            <Info size={18} />
-            <div>
-              <strong>¿Dónde van estos datos?</strong>
-              <p>
-                El plano se guarda en{" "}
-                <b>
-                  Plano 2D → Hojas del proyecto →{" "}
-                  {selectedLevel?.name ?? "Piso seleccionado"}
-                </b>
-                . La medida define el tamaño real; la altura se usa para
-                levantar los muros en <b>Estudio 3D</b>.
-              </p>
-              <p>
-                {draft
-                  ? "Guarda la propuesta para incorporar sus elementos al proyecto."
-                  : "Puedes explorar esta vista sin guardar. Elige Guardar cuando quieras incorporarla al proyecto."}
-              </p>
-            </div>
-          </div>
+          {prepared &&
+            source &&
+            !source.cad &&
+            viewType === "plan" &&
+            discipline === "architecture" && (
+              <div ref={detectionPanel} tabIndex={-1} className="plan-detection-region">
+              <RasterNeuralPanel
+                canvas={prepared}
+                projectId={blueprint.projectId}
+                proposal={neuralProposal}
+                disabled={busy || !!draft}
+                onBusy={(value) => {
+                  setNeuralBusy(value);
+                  setBusy(value);
+                }}
+                onResult={(proposal) => {
+                  setNeuralResult({ canvas: prepared, proposal });
+                  setManual(false);
+                  setShowNeural(true);
+                  setDraft(null);
+                }}
+              />
+              </div>
+            )}
           {busy && !neuralBusy && (
             <p role="status">
               {t("import.processing")} {Math.round(progress * 100)}%
@@ -1655,8 +1648,8 @@ export function PlanImportDialog({
             </section>
           )}
           {draft && (
-            <section className="plan-import-result">
-              <h3>3 · {t("import.review")}</h3>
+            <section className="plan-import-result" tabIndex={-1} ref={reviewPanel}>
+              <h3>Revisa los elementos antes de guardar</h3>
               <p>
                 {draft.walls.length} {t("editor.walls")} · {draft.rooms.length}{" "}
                 {t("editor.rooms")} · {draft.review!.text.length}{" "}
@@ -1822,13 +1815,15 @@ export function PlanImportDialog({
                 ? "Procesando plano…"
                 : draft
                   ? "Revisa antes de guardar"
-                  : "Siguiente paso"}
+                  : analysisReady && needsDetection
+                    ? "Falta detectar elementos"
+                    : analysisReady ? "Listo para revisar" : "Falta completar la escala"}
             </strong>
             <p>
               {draft
                 ? "Se guardarán los elementos de esta propuesta en Plano 2D y Estudio 3D."
-                : !neuralProposal && !manual && discipline === "architecture"
-                  ? "Pulsa «Detectar elementos con IA» en el panel del plano."
+                : analysisReady && needsDetection
+                  ? "Detecta muros, ambientes y objetos antes de preparar la propuesta."
                   : measureHint}
             </p>
           </div>
@@ -1861,26 +1856,25 @@ export function PlanImportDialog({
                     disabled={busy || !prepared}
                     onClick={() => void saveReference()}
                   >
-                    Guardar plano sin medidas
+                    Guardar como referencia
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="pm-button pm-primary"
-                  disabled={
-                    busy ||
-                    !prepared ||
-                    !analysisReady ||
-                    (!manual &&
-                      discipline === "architecture" &&
-                      !neuralProposal)
-                  }
-                  onClick={() => void analyze()}
-                >
-                  {neuralProposal
-                    ? "Preparar 3D con estas detecciones"
-                    : t("import.analyze")}
-                </button>
+                {analysisReady && needsDetection ? (
+                  <button type="button" className="pm-button pm-primary" disabled={busy}
+                    onClick={() => {
+                      detectionPanel.current?.scrollIntoView({ block: "nearest" });
+                      const action = detectionPanel.current?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+                      (action ?? detectionPanel.current)?.focus();
+                    }}>
+                    Ir a detección
+                  </button>
+                ) : (
+                  <button type="button" className="pm-button pm-primary"
+                    disabled={busy || !prepared || !analysisReady}
+                    onClick={() => void analyze()}>
+                    {manual || discipline !== "architecture" ? "Revisar plano a escala" : "Revisar propuesta 3D"}
+                  </button>
+                )}
               </>
             )}
           </div>
