@@ -816,6 +816,152 @@ html[data-theme="dark"] .model-preview-expand {
   box-shadow: 0 10px 28px #12294412;
   transform: translateY(-2px);
 }
+.pm-portfolio-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.pm-portfolio-scopes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--pm-border);
+  border-radius: 8px;
+  color: var(--pm-text);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pm-portfolio-scopes button:hover,
+.pm-portfolio-scopes button[aria-pressed="true"] {
+  background: var(--pm-soft);
+  border-color: var(--pm-accent);
+}
+.pm-portfolio-scopes button[aria-pressed="true"] {
+  color: var(--pm-accent);
+}
+.pm-portfolio-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  margin-bottom: 20px;
+}
+.pm-portfolio-dates legend {
+  color: var(--pm-text);
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.pm-portfolio-dates label {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--pm-muted);
+}
+.pm-portfolio-dates button {
+  min-height: 39px;
+}
+.pm-project-card-shell {
+  position: relative;
+}
+.pm-project-card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.pm-project-card-link:focus-visible {
+  outline-offset: -4px;
+}
+.pm-project-card-actions {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  z-index: 2;
+}
+.pm-icon-button.pm-project-more {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--pm-border);
+  background: var(--pm-surface);
+  color: var(--pm-text);
+}
+.pm-icon-button.pm-project-more:hover {
+  background: var(--pm-subtle);
+}
+.pm-project-more:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.pm-project-menu {
+  position: fixed;
+  inset: auto 8px auto auto;
+  margin: 0;
+  width: min(234px, calc(100vw - 16px));
+  padding: 5px;
+  border: 1px solid var(--pm-border);
+  border-radius: 9px;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  box-shadow: 0 8px 24px #081b3230;
+}
+.pm-project-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+.pm-project-menu button:hover {
+  background: var(--pm-subtle);
+}
+.pm-project-menu button:focus-visible {
+  outline-offset: -2px;
+}
+.pm-project-menu .pm-project-remove {
+  color: #a33333;
+}
+html[data-theme="dark"] .pm-project-menu .pm-project-remove {
+  color: #f1aaa9;
+}
+.pm-project-card-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pm-project-star {
+  color: var(--pm-accent);
+}
+.pm-project-table-star {
+  display: inline;
+  vertical-align: middle;
+  margin-inline-start: 6px;
+}
+.pm-dialog.pm-delete-project {
+  width: min(470px, calc(100% - 32px));
+}
+.pm-delete-project #pm-delete-description {
+  color: var(--pm-muted);
+  font-size: 14px;
+}
+.pm-delete-project-name {
+  overflow-wrap: anywhere;
+}
+.pm-delete-project .pm-dialog-actions .pm-button-danger {
+  margin-right: 0;
+}
+.pm-delete-project .pm-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .pm-project-art {
   height: 166px;
   background: #e7edf3;

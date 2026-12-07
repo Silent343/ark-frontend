@@ -18,6 +18,8 @@ export interface Project {
   thumbnailVariant: ProjectThumbnailVariant;
   coverImage: string;
   progress: number;
+  /** Per-member preference, provided by the portfolio API. */
+  favorite?: boolean;
 }
 
 /** Input accepted by the create-project use case. */

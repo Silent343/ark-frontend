@@ -23,5 +23,13 @@ export function useProjects() {
     return () => { active = false; };
   }, []);
 
-  return { ...state, reload: load };
+  const setFavorite = async (id: string, favorite: boolean) => {
+    const saved = await projectManagement.setFavorite(id, favorite);
+    setState((current) => ({ ...current, data: current.data?.map((p) => p.id === id ? { ...p, ...saved } : p) ?? null }));
+  };
+  const deleteProject = async (project: Project, confirmation: string) => {
+    await projectManagement.deleteProject(project.id, confirmation, project.updatedAt);
+    setState((current) => ({ ...current, data: current.data?.filter((p) => p.id !== project.id) ?? null }));
+  };
+  return { ...state, reload: load, setFavorite, deleteProject };
 }

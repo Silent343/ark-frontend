@@ -3,7 +3,7 @@ import type {
   CreateProjectInput,
   Project,
 } from "../../domain/entities/project";
-import { requestJson } from "@/shared/infrastructure/rest-client";
+import { requestJson, RestError } from "@/shared/infrastructure/rest-client";
 
 /** Explicit anti-corruption mapping for legacy camelCase project consumers. */
 export function projectFromDto(dto: Record<string, unknown>): Project {
@@ -49,10 +49,15 @@ export class JsonProjectRepository implements ProjectRepository {
           await requestJson<Array<{ id: string }>>("/api/v1/projects");
         for (const item of local)
           if (!existing.some((p) => p.id === item.id)) {
-            await requestJson("/api/v1/projects", {
-              method: "POST",
-              body: JSON.stringify({ ...projectToDto(item), id: item.id }),
-            });
+            try {
+              await requestJson("/api/v1/projects", {
+                method: "POST",
+                body: JSON.stringify({ ...projectToDto(item), id: item.id }),
+              });
+            } catch (error) {
+              // A project imported on another device or removed from the portfolio keeps its ID reserved.
+              if (!(error instanceof RestError) || error.status !== 409) throw error;
+            }
           }
       })().catch((error) => {
         this.migration = null;
@@ -77,5 +82,18 @@ export class JsonProjectRepository implements ProjectRepository {
         body: JSON.stringify(projectToDto(input)),
       }),
     );
+  }
+  setFavorite(id: string, favorite: boolean) {
+    return requestJson<{ favorite: boolean }>(`/api/v1/projects/${encodeURIComponent(id)}/favorite`, {
+      method: "PATCH",
+      body: JSON.stringify({ favorite }),
+    });
+  }
+  deleteProject(id: string, confirmation: string, revision: string) {
+    return requestJson<void>(`/api/v1/projects/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { "If-Match": JSON.stringify(revision) },
+      body: JSON.stringify({ confirmation }),
+    });
   }
 }

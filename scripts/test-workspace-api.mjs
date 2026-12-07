@@ -32,7 +32,7 @@ assert.equal(
   "1",
   "Refusing to write: start the server with ARK_TEST_MODE=1.",
 );
-const identity=expected(await call("/users","POST",{name:"QA Architect",email:"qa-"+Date.now()+"@ark.test",password:"QA-only-passphrase-2026"}),201).user;
+const identity=expected(await call("/users","POST",{name:"QA Architect",email:"qa-"+Date.now()+"@ark.test",password:"QA-only-passphrase-2026",terms_accepted:true,privacy_accepted:true}),201).user;
 const pixel =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3foAAAAASUVORK5CYII=";
 const projectInput = {

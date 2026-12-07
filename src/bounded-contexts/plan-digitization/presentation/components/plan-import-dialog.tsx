@@ -510,7 +510,7 @@ export function PlanImportDialog({
         status: "draft",
         reviewedIds: [],
         text,
-        warnings: [
+        warnings: [...new Set([
           ...(neuralProposal
             ? (next.review?.warnings ?? ["neural-image-proposal"])
             : []),
@@ -519,7 +519,7 @@ export function PlanImportDialog({
           "heights-assumed",
           "verify-source-discipline-and-level",
           ...(source?.cad ? ["cad-preview-requires-review"] : []),
-        ],
+        ])],
       };
       setDraft(next);
       setConfirmedServices([]);

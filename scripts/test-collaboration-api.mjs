@@ -41,7 +41,7 @@ async function account(label) {
   const email = label + "-" + stamp + "@ark.test";
   const response = await api("/users", {
     method: "POST",
-    body: { email, password, name: "QA " + label },
+    body: { email, password, name: "QA " + label, terms_accepted: true, privacy_accepted: true },
   });
   const { user } = expect(response, 201);
   assert(!("password_hash" in user));

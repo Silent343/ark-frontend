@@ -98,29 +98,10 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
               const Icon = item.icon;
               const href = item.workspace
                 ? activeProjectId
-                  ? `/projects/${activeProjectId}`
+                  ? `/projects/${encodeURIComponent(activeProjectId)}`
                   : null
                 : item.href;
-              if (!href)
-                return (
-                  <button
-                    key={item.label}
-                    disabled
-                    title={t(
-                      "nav.chooseProject",
-                      "Selecciona primero un proyecto",
-                    )}
-                    className="flex h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-[13px] text-white/25"
-                  >
-                    <Icon size={17} />
-                    <span className="font-medium">
-                      {t(item.key, item.label)}
-                    </span>
-                    <span className="ml-auto rounded bg-white/5 px-1.5 py-0.5 font-mono text-[7px] uppercase">
-                      {t("nav.chooseProject", "Elige proyecto")}
-                    </span>
-                  </button>
-                );
+              if (!href) return null;
               return (
                 <Link
                   key={item.label}
@@ -260,23 +241,10 @@ export function AppShell({ children, previewMode = false }: { children: ReactNod
                 const active = item.match(pathname);
                 const href = item.workspace
                   ? activeProjectId
-                    ? `/projects/${activeProjectId}`
+                    ? `/projects/${encodeURIComponent(activeProjectId)}`
                     : null
                   : item.href;
-                if (!href)
-                  return (
-                    <button
-                      key={item.label}
-                      disabled
-                      className="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white/25"
-                    >
-                      <Icon size={17} />
-                      {t(item.key, item.label)}
-                      <span className="ml-auto font-mono text-[7px]">
-                        {t("nav.chooseProject", "Elige proyecto").toUpperCase()}
-                      </span>
-                    </button>
-                  );
+                if (!href) return null;
                 return (
                   <Link
                     key={item.label}

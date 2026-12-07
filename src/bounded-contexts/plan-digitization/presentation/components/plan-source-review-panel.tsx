@@ -72,6 +72,8 @@ export function PlanSourceReviewPanel({
       ? blueprint.review
       : undefined;
   const evidence = currentSheet?.evidence ?? legacyEvidence;
+  // Previously imported plans can contain the same notice more than once.
+  const warnings = [...new Set(evidence?.warnings)];
 
   return (
     <section
@@ -146,7 +148,7 @@ export function PlanSourceReviewPanel({
             <>
               <p>
                 {t(
-                  evidence.warnings.includes("reference-not-calibrated")
+                  warnings.includes("reference-not-calibrated")
                     ? "editor.evidence.unmeasured"
                     : evidence.method === "neural-image-v1"
                       ? "editor.evidence.neural"
@@ -173,13 +175,13 @@ export function PlanSourceReviewPanel({
                   ))}
                 </ul>
               )}
-              {evidence.warnings.length > 0 && (
+              {warnings.length > 0 && (
                 <details>
                   <summary>
-                    {t("editor.evidence.notices")} · {evidence.warnings.length}
+                    {t("editor.evidence.notices")} · {warnings.length}
                   </summary>
                   <ul>
-                    {evidence.warnings.map((warning) => (
+                    {warnings.map((warning) => (
                       <li key={warning}>
                           {warning === 'neural-symbols-review-required'
                             ? 'Solo los símbolos confirmados se incorporaron al 3D. Las propuestas restantes siguen disponibles como evidencia.'

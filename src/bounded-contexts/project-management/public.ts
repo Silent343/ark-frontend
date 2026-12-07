@@ -10,4 +10,6 @@ export const projectManagement = {
   createProject: new CreateProject(repository),
   findProject: new FindProject(repository),
   listProjects: new ListProjects(repository),
+  setFavorite: repository.setFavorite.bind(repository),
+  deleteProject: repository.deleteProject.bind(repository),
 };
