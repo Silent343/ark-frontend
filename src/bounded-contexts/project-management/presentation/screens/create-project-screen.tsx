@@ -254,7 +254,7 @@ export function CreateProjectScreen() {
           </p>
         )}
         <fieldset disabled={busy} className="pm-create-layout">
-          <section className="intake-project-card">
+          <section className="pm-card pm-create-card intake-project-card">
             <h2>Tu proyecto</h2>
             <div className="pm-form-grid">
               <Field label="Nombre del proyecto · obligatorio">

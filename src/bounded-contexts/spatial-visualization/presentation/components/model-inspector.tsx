@@ -5,6 +5,7 @@ import { ArrowUpRight, Search, Scan, X } from "lucide-react";
 import type { Blueprint } from "@/bounded-contexts/plan-digitization";
 import type { FixtureFamilyAssignment } from "@/bounded-contexts/plan-digitization/domain/fixture-families";
 import { FixtureFamilyEditor } from "./fixture-family-editor";
+import { IfcExportPanel } from "./ifc-export-panel";
 import {symbolForFixture} from '@/bounded-contexts/plan-digitization/domain/symbol-detection';
 import { modelIntegrityIssues } from "@/bounded-contexts/plan-digitization/domain/model-integrity";
 import { resolveDrawingCorrespondences } from "@/bounded-contexts/plan-digitization/domain/drawing-coordination";
@@ -22,6 +23,7 @@ export function ModelInspector({
   onSelect,
   sourcePlan = plan,
   canonicalGraph,
+  projectName,
   onSaveFamily,
 }: {
   plan: Blueprint;
@@ -29,6 +31,7 @@ export function ModelInspector({
   onSelect: (id: string | null) => void;
   sourcePlan?: Blueprint;
   canonicalGraph?: CanonicalFloorPlanGraph;
+  projectName: string;
   onSaveFamily?: (
     ids: string[],
     assignment: FixtureFamilyAssignment | undefined,
@@ -122,6 +125,7 @@ export function ModelInspector({
               categoría asignada. No mide exactitud.
             </small>
           )}
+          <IfcExportPanel graph={canonicalGraph} project={{ id: plan.projectId, name: projectName }} />
           <button type="button" className="pm-button" onClick={exportCanonical}>
             Exportar modelo canónico · JSON
           </button>

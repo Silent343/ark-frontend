@@ -354,6 +354,7 @@ export function ModelScreen({ projectId }: { projectId: string }) {
                   }
             }
             canonicalGraph={canonical.graph}
+            projectName={data.project.name}
             sourcePlan={reconstruction.rawBlueprint}
             plan={data.blueprint}
             selectedId={selectedElementId}

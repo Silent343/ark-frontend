@@ -35,7 +35,7 @@ Estas ambientaciones no calculan el sol real para una ubicación, fecha y hora. 
 - No hay un detector entrenado que clasifique símbolos gráficos de puertas, ventanas, columnas o escaleras. Las propuestas basadas en rótulos OCR son pistas, no detección fiable de símbolos. El editor permite corregir geometría; la clasificación avanzada requiere un modelo y un conjunto de evaluación específicos.
 - La heurística diagonal cubre 45°; no reconoce de forma fiable ángulos arbitrarios, curvas, habitaciones poligonales ni ensambla páginas automáticamente. La asociación de hojas a niveles, la alineación y la confirmación de símbolos continúan siendo pasos humanos.
 - La lectura OCR puede equivocarse. Cotas, alturas y escala requieren confirmación. La altura inicial de muro es una suposición editable, no un dato detectado.
-- La revisión actual es un estado de trabajo compartido, no una firma técnica ni una certificación. El historial duradero de revisiones geométricas completas, la exportación BIM/IFC y texturas PBR fotográficas quedan para una fase posterior.
+- La revisión actual es un estado de trabajo compartido, no una firma técnica ni una certificación. Estudio 3D permite [exportar el modelo reconstruido a IFC4](./canonical-reconstruction.md#intercambio-bim-con-ifc4). El historial duradero de revisiones geométricas completas y las texturas PBR fotográficas quedan para una fase posterior.
 - No se han conectado APIs de pago ni enviado planos a servicios de IA. La primera instalación descarga dependencias y pesos; durante el análisis se sirven desde `public/vendor/plan-tools`.
 
 ## Contrato y persistencia

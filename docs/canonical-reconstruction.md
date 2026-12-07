@@ -22,11 +22,17 @@ Los contornos cerrados del grafo producen propuestas de superficies con sus huec
 
 Las capas desconocidas ya no requieren nombres numéricos para examinar su geometría. Se añaden propuestas por caras paralelas conectadas y arcos de abatimiento de 45/90 grados con hoja y apoyo estructural. Las asignaciones revisadas por el usuario prevalecen. Los nombres de capas/bloques continúan como señales de compatibilidad; esta fase no elimina todas las reglas anteriores ni constituye un clasificador aprendido de todas las categorías.
 
+## Intercambio BIM con IFC4
+
+En Estudio 3D, **Descargar IFC4** convierte el modelo métrico revisable a IFC. Conserva el edificio y sus niveles, muros rectos, vanos con sus puertas y ventanas, losas, cubiertas horizontales, columnas y contornos de ambientes. Los objetos se representan con geometría simplificada. El conjunto de propiedades `Ark_Reconstruction` conserva el identificador, el estado de revisión y la evidencia del plano y de las dimensiones. La interfaz reporta los elementos omitidos, como escaleras y redes MEP. Se mantiene el modelo editable de Ark y la exportación JSON del grafo para diagnóstico interno.
+
+La exportación requiere escala confirmada y un grafo sin conflictos bloqueantes. El archivo sirve para revisar la reconstrucción e intercambiar geometría y semántica con otras herramientas. Por sí solo no mide ni cambia la exactitud del detector. La importación IFC y la evaluación contra modelos de referencia son fases pendientes. `npm run test:ifc` verifica la estructura espacial, los vanos, los identificadores y la declaración de omisiones.
+
 ## Capacidades pendientes
 
 - El detector neuronal existente conserva sus cuatro clases y su análisis CAD actual. El tiling de esta fase corresponde al vectorizador raster; todavía no se ha integrado inferencia neuronal multiventana, NMS poligonal de instancias ni reconstrucción neuronal completa de aberturas.
 - Hay contratos para curvas, estructura, redes MEP, mobiliario y terreno; el adaptador/renderizador de compatibilidad mantiene las capacidades geométricas existentes. No crea vigas, cimentaciones, cubiertas inclinadas ni familias completas a partir de información ausente.
-- No se ha implementado todavía registro multivista por grillas, lectura de cuadros orientados, cierre de brechas condicionado por semántica, entrenamiento propio ni exportación IFC.
+- No se ha implementado todavía registro multivista por grillas, lectura de cuadros orientados ni cierre de brechas condicionado por semántica.
 - El protocolo de evaluación independiente sigue vigente. Las pruebas nuevas comprueban invariantes del software y equivalencia de geometría calibrada, no reconocimiento equivalente de fuentes con información diferente ni exactitud arquitectónica real.
 
 ## Verificación
